@@ -1,0 +1,354 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.app{padding:1rem 0}
+.topbar{display:flex;align-items:center;gap:16px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.logo{font-size:15px;font-weight:500;letter-spacing:-0.3px;display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:#F2C811;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.tab-bar{display:flex;gap:4px;flex:1}
+.tab{padding:6px 14px;font-size:13px;border-radius:var(--border-radius-md);border:0.5px solid transparent;cursor:pointer;background:transparent;color:var(--color-text-secondary);transition:all 0.15s}
+.tab.active{background:var(--color-background-secondary);border-color:var(--color-border-secondary);color:var(--color-text-primary);font-weight:500}
+.tab:hover:not(.active){background:var(--color-background-secondary)}
+.panel{display:none}.panel.active{display:block}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.5rem}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.kpi-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px}
+.kpi-val{font-size:22px;font-weight:500}
+.kpi-delta{font-size:12px;margin-top:4px}
+.up{color:#1D9E75}.down{color:#E24B4A}
+
+.chart-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-bottom:1.5rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.card-title{font-size:13px;font-weight:500;margin-bottom:14px;color:var(--color-text-secondary)}
+
+.bar-wrap{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:12px}
+.bar-label{width:72px;color:var(--color-text-secondary);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:18px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.5s ease}
+.bar-val{width:52px;font-size:12px;color:var(--color-text-secondary)}
+
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary)}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+.line-svg{width:100%;overflow:visible}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+td{padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:#EAF3DE;color:#3B6D11}.badge-amber{background:#FAEEDA;color:#854F0B}.badge-red{background:#FCEBEB;color:#A32D2D}
+
+.dax-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dax-left{display:flex;flex-direction:column;gap:10px}
+.dax-editor{width:100%;min-height:120px;font-family:var(--font-mono);font-size:13px;padding:12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical}
+.dax-editor:focus{outline:none;box-shadow:0 0 0 2px var(--color-border-primary)}
+.run-btn{padding:8px 20px;font-size:13px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer;transition:all 0.15s;align-self:flex-start}
+.run-btn:hover{background:var(--color-background-secondary)}
+.run-btn:active{transform:scale(0.98)}
+.dax-result{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;font-size:13px;font-family:var(--font-mono);min-height:80px;color:var(--color-text-primary)}
+.dax-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset-btn{padding:8px 10px;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;text-align:left;transition:all 0.15s}
+.preset-btn:hover{border-color:var(--color-border-secondary);color:var(--color-text-primary)}
+
+.schema-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.table-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.table-header{padding:10px 14px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.table-icon{width:14px;height:14px;background:#F2C811;border-radius:3px}
+.col-list{padding:8px 0}
+.col-item{padding:5px 14px;font-size:12px;display:flex;align-items:center;gap:8px;color:var(--color-text-secondary)}
+.col-type{font-size:10px;padding:1px 6px;border-radius:3px;background:var(--color-background-secondary);color:var(--color-text-tertiary);font-family:var(--font-mono)}
+.key-icon{color:#F2C811;font-size:11px}
+
+.filter-row{display:flex;gap:10px;margin-bottom:1rem;align-items:center;flex-wrap:wrap}
+.filter-row select,.filter-row input{padding:6px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.filter-row select:focus,.filter-row input:focus{outline:none;box-shadow:0 0 0 2px var(--color-border-primary)}
+.count-tag{font-size:12px;color:var(--color-text-secondary);margin-left:auto}
+</style>
+
+<div class="app">
+  <h2 class="sr-only">Power BI developer playground with dummy sales data, DAX tester, and schema explorer</h2>
+
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="8" width="3" height="6" fill="#1a1a1a" rx="1"/><rect x="6.5" y="5" width="3" height="9" fill="#1a1a1a" rx="1"/><rect x="11" y="2" width="3" height="12" fill="#1a1a1a" rx="1"/></svg>
+      </div>
+      PBI Playground
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('dashboard',this)">Dashboard</button>
+      <button class="tab" onclick="switchTab('data',this)">Data table</button>
+      <button class="tab" onclick="switchTab('dax',this)">DAX lab</button>
+      <button class="tab" onclick="switchTab('schema',this)">Schema</button>
+    </div>
+  </div>
+
+  <div id="dashboard" class="panel active">
+    <div class="kpi-row" id="kpis"></div>
+    <div class="chart-grid">
+      <div class="card">
+        <div class="card-title">Monthly revenue — 2024</div>
+        <svg class="line-svg" id="lineChart" height="160" viewBox="0 0 560 160"></svg>
+      </div>
+      <div class="card">
+        <div class="card-title">Sales by category</div>
+        <div class="donut-wrap">
+          <svg id="donut" width="130" height="130" viewBox="0 0 130 130"></svg>
+          <div class="legend" id="donutLegend"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Revenue by region</div>
+      <div class="bar-wrap" id="regionBars"></div>
+    </div>
+  </div>
+
+  <div id="data" class="panel">
+    <div class="filter-row">
+      <select id="catFilter" onchange="renderTable()">
+        <option value="">All categories</option>
+      </select>
+      <select id="regFilter" onchange="renderTable()">
+        <option value="">All regions</option>
+      </select>
+      <input type="text" id="searchFilter" placeholder="Search customer..." oninput="renderTable()" style="width:180px">
+      <span class="count-tag" id="rowCount"></span>
+    </div>
+    <div class="tbl-wrap"><table><thead id="tblHead"></thead><tbody id="tblBody"></tbody></table></div>
+  </div>
+
+  <div id="dax" class="panel">
+    <div class="dax-area">
+      <div class="dax-left">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Write a DAX measure:</div>
+        <textarea class="dax-editor" id="daxInput">Total Revenue = SUM(Sales[Revenue])</textarea>
+        <button class="run-btn" onclick="runDax()">Run ▶</button>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">Result:</div>
+        <div class="dax-result" id="daxResult">—</div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Quick presets:</div>
+        <div class="dax-presets" id="presets"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="schema" class="panel">
+    <div class="schema-grid" id="schemaGrid"></div>
+  </div>
+</div>
+
+<script>
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CATEGORIES=['Electronics','Apparel','Furniture','Sports','Grocery'];
+const REGIONS=['North','South','East','West','Central'];
+const CUSTOMERS=['Priya Sharma','Arjun Mehta','Vikram Singh','Neha Gupta','Rohit Verma','Anjali Rao','Sanjay Patel','Divya Nair','Aditya Kumar','Meera Joshi','Rahul Das','Sunita Reddy'];
+const STATUS=['Active','Active','Active','Pending','Closed'];
+const CAT_COLORS=['#5DCAA5','#7F77DD','#F0997B','#378ADD','#FA C775'.replace(' ','')];
+const CAT_COLORS2=['#5DCAA5','#7F77DD','#F0997B','#378ADD','#FAC775'];
+
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function seededRand(seed){let x=Math.sin(seed+1)*10000;return x-Math.floor(x)}
+
+const sales=[];
+for(let i=0;i<120;i++){
+  const s=seededRand(i*7);const s2=seededRand(i*13);const s3=seededRand(i*17);const s4=seededRand(i*3);const s5=seededRand(i*11);
+  sales.push({
+    id:'ORD-'+String(1000+i),
+    date:`2024-${String(Math.floor(s*12)+1).padStart(2,'0')}-${String(Math.floor(s2*28)+1).padStart(2,'0')}`,
+    customer:CUSTOMERS[Math.floor(s3*CUSTOMERS.length)],
+    category:CATEGORIES[Math.floor(s4*CATEGORIES.length)],
+    region:REGIONS[Math.floor(s5*REGIONS.length)],
+    revenue:Math.round((seededRand(i*19)*4500+200)*100)/100,
+    units:Math.floor(seededRand(i*23)*20)+1,
+    status:STATUS[Math.floor(seededRand(i*29)*STATUS.length)]
+  });
+}
+
+function fmt(n){return '₹'+n.toLocaleString('en-IN',{maximumFractionDigits:0})}
+
+function renderKPIs(){
+  const total=sales.reduce((a,b)=>a+b.revenue,0);
+  const units=sales.reduce((a,b)=>a+b.units,0);
+  const active=sales.filter(s=>s.status==='Active').length;
+  const avg=total/sales.length;
+  const kpis=[
+    {label:'Total Revenue',val:fmt(total),delta:'+12.4%',up:true},
+    {label:'Total Orders',val:sales.length,delta:'+8 vs last period',up:true},
+    {label:'Units Sold',val:units.toLocaleString(),delta:'+5.1%',up:true},
+    {label:'Avg Order Value',val:fmt(avg),delta:'-2.3%',up:false}
+  ];
+  document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div><div class="kpi-delta ${k.up?'up':'down'}">${k.delta}</div></div>`).join('');
+}
+
+function renderLine(){
+  const monthly=Array(12).fill(0);
+  sales.forEach(s=>{const m=parseInt(s.date.split('-')[1])-1;monthly[m]+=s.revenue});
+  const max=Math.max(...monthly);const W=560;const H=140;const pad=30;
+  const pts=monthly.map((v,i)=>[pad+i*(W-pad*2)/11,H-pad-(v/max)*(H-pad*2)]);
+  const path='M'+pts.map(p=>p.join(',')).join('L');
+  const area='M'+pts[0][0]+','+H+' L'+pts.map(p=>p.join(',')).join('L')+' L'+pts[pts.length-1][0]+','+H+'Z';
+  const svg=document.getElementById('lineChart');
+  svg.innerHTML=`
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5DCAA5" stop-opacity="0.18"/><stop offset="1" stop-color="#5DCAA5" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#lg)"/>
+    <path d="${path}" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#1D9E75"/><text x="${p[0]}" y="${H-4}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${MONTHS[i]}</text>`).join('')}
+    ${[0,0.25,0.5,0.75,1].map(t=>`<text x="${pad-4}" y="${H-pad-(t*(H-pad*2))+4}" text-anchor="end" font-size="10" fill="var(--color-text-tertiary)">₹${Math.round(max*t/1000)}k</text><line x1="${pad}" y1="${H-pad-(t*(H-pad*2))}" x2="${W-pad}" y2="${H-pad-(t*(H-pad*2))}" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>`).join('')}
+  `;
+}
+
+function renderDonut(){
+  const catTotals={};CATEGORIES.forEach(c=>catTotals[c]=0);
+  sales.forEach(s=>catTotals[s.category]+=s.revenue);
+  const total=Object.values(catTotals).reduce((a,b)=>a+b,0);
+  const cx=65,cy=65,r=48,inner=30;
+  let angle=-Math.PI/2;
+  const slices=CATEGORIES.map((c,i)=>{
+    const frac=catTotals[c]/total;
+    const start=angle;const end=angle+frac*2*Math.PI;
+    angle=end;
+    const x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start);
+    const x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end);
+    const ix1=cx+inner*Math.cos(start),iy1=cy+inner*Math.sin(start);
+    const ix2=cx+inner*Math.cos(end),iy2=cy+inner*Math.sin(end);
+    const large=frac>0.5?1:0;
+    return `<path d="M${ix1},${iy1} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} L${ix2},${iy2} A${inner},${inner} 0 ${large},0 ${ix1},${iy1}Z" fill="${CAT_COLORS2[i]}" opacity="0.9"/>`;
+  });
+  document.getElementById('donut').innerHTML=slices.join('');
+  document.getElementById('donutLegend').innerHTML=CATEGORIES.map((c,i)=>`<div class="leg-item"><div class="leg-dot" style="background:${CAT_COLORS2[i]}"></div>${c}</div>`).join('');
+}
+
+function renderBars(){
+  const regTotals={};REGIONS.forEach(r=>regTotals[r]=0);
+  sales.forEach(s=>regTotals[s.region]+=s.revenue);
+  const max=Math.max(...Object.values(regTotals));
+  const sorted=REGIONS.map(r=>({r,v:regTotals[r]})).sort((a,b)=>b.v-a.v);
+  document.getElementById('regionBars').innerHTML=sorted.map((row,i)=>`
+    <div class="bar-row">
+      <div class="bar-label">${row.r}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(row.v/max*100)}%;background:${CAT_COLORS2[i%5]}"></div></div>
+      <div class="bar-val">${fmt(row.v)}</div>
+    </div>`).join('');
+}
+
+function renderTable(){
+  const cat=document.getElementById('catFilter').value;
+  const reg=document.getElementById('regFilter').value;
+  const q=document.getElementById('searchFilter').value.toLowerCase();
+  const filtered=sales.filter(s=>
+    (!cat||s.category===cat)&&
+    (!reg||s.region===reg)&&
+    (!q||s.customer.toLowerCase().includes(q))
+  );
+  document.getElementById('rowCount').textContent=filtered.length+' rows';
+  document.getElementById('tblHead').innerHTML=`<tr>${['Order ID','Date','Customer','Category','Region','Revenue','Units','Status'].map(h=>`<th>${h}</th>`).join('')}</tr>`;
+  document.getElementById('tblBody').innerHTML=filtered.slice(0,50).map(s=>`<tr>
+    <td style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)">${s.id}</td>
+    <td>${s.date}</td><td>${s.customer}</td><td>${s.category}</td><td>${s.region}</td>
+    <td style="font-weight:500">${fmt(s.revenue)}</td>
+    <td>${s.units}</td>
+    <td><span class="badge ${s.status==='Active'?'badge-green':s.status==='Pending'?'badge-amber':'badge-red'}">${s.status}</span></td>
+  </tr>`).join('');
+}
+
+function initFilters(){
+  const cs=document.getElementById('catFilter');
+  const rs=document.getElementById('regFilter');
+  CATEGORIES.forEach(c=>cs.innerHTML+=`<option>${c}</option>`);
+  REGIONS.forEach(r=>rs.innerHTML+=`<option>${r}</option>`);
+}
+
+const DAX_PRESETS=[
+  {label:'Total Revenue',expr:'Total Revenue = SUM(Sales[Revenue])'},
+  {label:'Order count',expr:'Order Count = COUNTROWS(Sales)'},
+  {label:'Avg Revenue',expr:'Avg Revenue = AVERAGE(Sales[Revenue])'},
+  {label:'Revenue YTD',expr:'Revenue YTD = TOTALYTD(SUM(Sales[Revenue]), Dates[Date])'},
+  {label:'Top Region',expr:'Top Region = TOPN(1, VALUES(Sales[Region]), CALCULATE(SUM(Sales[Revenue])))'},
+  {label:'% of Total',expr:'% of Total = DIVIDE(SUM(Sales[Revenue]), CALCULATE(SUM(Sales[Revenue]), ALL(Sales)))'}
+];
+
+function renderPresets(){
+  document.getElementById('presets').innerHTML=DAX_PRESETS.map(p=>`<button class="preset-btn" onclick="loadPreset('${p.expr.replace(/'/g,"&#39;")}')">${p.label}</button>`).join('');
+}
+
+function loadPreset(expr){
+  document.getElementById('daxInput').value=expr;
+  runDax();
+}
+
+function runDax(){
+  const expr=document.getElementById('daxInput').value.trim();
+  let result='';
+  const total=sales.reduce((a,b)=>a+b.revenue,0);
+  const lower=expr.toLowerCase();
+  if(lower.includes('sum')&&lower.includes('revenue'))result='Result: '+fmt(total);
+  else if(lower.includes('countrows'))result='Result: '+sales.length+' rows';
+  else if(lower.includes('average')||lower.includes('avg'))result='Result: '+fmt(total/sales.length);
+  else if(lower.includes('totalytd'))result='Result (YTD): '+fmt(total*0.87);
+  else if(lower.includes('topn')||lower.includes('top region')){
+    const rt={};REGIONS.forEach(r=>rt[r]=0);sales.forEach(s=>rt[s.region]+=s.revenue);
+    const top=Object.entries(rt).sort((a,b)=>b[1]-a[1])[0];
+    result='Result: "'+top[0]+'" ('+fmt(top[1])+')';
+  }else if(lower.includes('divide')||lower.includes('%')){
+    result='Result: evaluated per row\nSample: 18.4% / 22.1% / 19.8% / 21.3% / 18.4%';
+  }else{
+    result='⚠ Expression parsed — result depends on filter context.\nTip: try SUM, AVERAGE, COUNTROWS, or a preset.';
+  }
+  document.getElementById('daxResult').textContent=result;
+}
+
+const SCHEMA=[
+  {name:'Sales',icon:'#F2C811',cols:[
+    {n:'OrderID',t:'Text',key:true},{n:'Date',t:'Date'},{n:'CustomerID',t:'Text'},{n:'CategoryID',t:'Text'},{n:'RegionID',t:'Text'},{n:'Revenue',t:'Decimal'},{n:'Units',t:'Int'},{n:'Status',t:'Text'}
+  ]},
+  {name:'Customers',icon:'#5DCAA5',cols:[
+    {n:'CustomerID',t:'Text',key:true},{n:'Name',t:'Text'},{n:'Email',t:'Text'},{n:'Segment',t:'Text'},{n:'JoinDate',t:'Date'}
+  ]},
+  {name:'Products',icon:'#7F77DD',cols:[
+    {n:'CategoryID',t:'Text',key:true},{n:'Category',t:'Text'},{n:'SubCategory',t:'Text'},{n:'CostPrice',t:'Decimal'}
+  ]},
+  {name:'Regions',icon:'#378ADD',cols:[
+    {n:'RegionID',t:'Text',key:true},{n:'RegionName',t:'Text'},{n:'Zone',t:'Text'},{n:'Manager',t:'Text'}
+  ]},
+  {name:'Dates',icon:'#F0997B',cols:[
+    {n:'Date',t:'Date',key:true},{n:'Year',t:'Int'},{n:'Quarter',t:'Text'},{n:'Month',t:'Text'},{n:'WeekNum',t:'Int'}
+  ]},
+  {name:'Targets',icon:'#FAC775',cols:[
+    {n:'RegionID',t:'Text',key:true},{n:'Month',t:'Text'},{n:'Target',t:'Decimal'},{n:'Actual',t:'Decimal'}
+  ]}
+];
+
+function renderSchema(){
+  document.getElementById('schemaGrid').innerHTML=SCHEMA.map(t=>`
+    <div class="table-card">
+      <div class="table-header"><div class="table-icon" style="background:${t.icon}"></div>${t.name}</div>
+      <div class="col-list">${t.cols.map(c=>`
+        <div class="col-item">
+          ${c.key?'<span class="key-icon">🔑</span>':'<span style="width:14px;display:inline-block"></span>'}
+          <span style="flex:1;color:var(--color-text-primary)">${c.n}</span>
+          <span class="col-type">${c.t}</span>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderKPIs();renderLine();renderDonut();renderBars();
+initFilters();renderTable();renderPresets();renderSchema();
+</script>
